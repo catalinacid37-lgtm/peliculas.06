@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Películas y Actores - FNAF</title>
+<style>
+/* Fuente estilo terror */
+@import url('https://fonts.googleapis.com/css2?family=Creepster&display=swap');
+
+/* Fondo y texto */
+body {
+  font-family: 'Creepster', cursive;
+  background: #0b0b0b;
+  color: #ff0000;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+/* Encabezados */
+h1, h2 {
+  color: #ffa500;
+  text-shadow: 2px 2px #000000;
+  margin-top: 20px;
+}
+
+/* Botones estilo FNAF */
+button {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 15px;
+  margin: 10px;
+  background: #8b0000;
+  color: #ffff00;
+  border: 3px solid #ff0000;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 3px 3px #000000;
+  transition: 0.2s;
+}
+button:hover {
+  background: #ff0000;
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+/* Listas de películas y actores */
+ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 700px;
+  margin: 10px auto;
+}
+li {
+  background: #1a1a1a;
+  color: #ff0000;
+  padding: 15px;
+  border: 3px solid #ff0000;
+  border-radius: 8px;
+  min-width: 200px;
+  text-align: center;
+  text-shadow: 1px 1px #000;
+  box-shadow: 2px 2px 5px #000;
+}
+
+/* Formularios estilo FNAF */
+form {
+  max-width: 500px;
+  margin: 20px auto;
+  background: #1a1a1a;
+  padding: 20px;
+  border: 3px solid #ff0000;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 4px 4px 10px #000;
+}
+
+form input {
+  padding: 10px;
+  font-size: 14px;
+  border-radius: 5px;
+  border: 2px solid #ff0000;
+  background: #0b0b0b;
+  color: #ff0000;
+  text-align: center;
+}
+
+form input:focus {
+  border-color: #ffa500;
+  outline: none;
+  color: #ffa500;
+}
+
+</style>
+</head>
+<body>
+<h1>Películas y Actores - FNAF</h1>
+
+<h2>Películas</h2>
+<button id="listar-peliculas">Listar películas</button>
+<ul id="lista-peliculas"></ul>
+
+<h2>Actores</h2>
+<button id="listar-actores">Listar actores</button>
+<ul id="lista-actores"></ul>
+
+<h2>Agregar Película</h2>
+<form id="form-pelicula">
+  <input name="titulo" placeholder="Título" required />
+  <input name="anio" placeholder="Año" type="number" required />
+  <button>Agregar Película</button>
+</form>
+
+<h2>Agregar Actor</h2>
+<form id="form-actor">
+  <input name="nombre" placeholder="Nombre" required />
+  <input name="fecha_nacimiento" placeholder="YYYY-MM-DD" required />
+  <button>Agregar Actor</button>
+</form>
+
+<h2>Asignar Actor a Película</h2>
+<form id="form-asignar">
+  <input name="pelicula_id" placeholder="ID Película" type="number" required />
+  <input name="actor_id" placeholder="ID Actor" type="number" required />
+  <button>Asignar</button>
+</form>
+
+<script>
+const API = 'http://localhost:3000';
+const ulP = document.getElementById('lista-peliculas');
+const ulA = document.getElementById('lista-actores');
+
+document.getElementById('listar-peliculas').onclick = async () => {
+  const r = await fetch(API+'/peliculas');
+  const data = await r.json();
+  ulP.innerHTML = data.map(p => `<li>${p.titulo} (${p.anio})<br>Actores: ${p.Actors.map(a=>a.nombre).join(', ')}</li>`).join('');
+};
+
+document.getElementById('listar-actores').onclick = async () => {
+  const r = await fetch(API+'/actores');
+  const data = await r.json();
+  ulA.innerHTML = data.map(a => `<li>${a.nombre} (${a.fecha_nacimiento})<br>Películas: ${a.Peliculas.map(p=>p.titulo).join(', ')}</li>`).join('');
+};
+
+document.getElementById('form-pelicula').onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = { titulo: fd.get('titulo'), anio: fd.get('anio') };
+  const r = await fetch(API+'/peliculas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){ e.target.reset(); alert('Película creada'); } else { const err = await r.json(); alert(err.mensaje||'Error'); }
+};
+
+document.getElementById('form-actor').onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = { nombre: fd.get('nombre'), fecha_nacimiento: fd.get('fecha_nacimiento') };
+  const r = await fetch(API+'/actores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){ e.target.reset(); alert('Actor creado'); } else { const err = await r.json(); alert(err.mensaje||'Error'); }
+};
+
+document.getElementById('form-asignar').onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = { pelicula_id: fd.get('pelicula_id'), actor_id: fd.get('actor_id') };
+  const r = await fetch(API+'/asignar-actor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok){ e.target.reset(); alert('Actor asignado'); } else { const err = await r.json(); alert(err.mensaje||'Error'); }
+};
+</script>
+</body>
+</html>
